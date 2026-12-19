@@ -1,0 +1,1 @@
+ttf-jetbrains-mono-nerd  # the CaxolOS UI and terminal font, with the Nerd icon glyphs

@@ -1,0 +1,56 @@
+name: Build CaxolOS ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/**', 'packages.d/**', 'overlay/**', 'live/**', '.github/workflows/build-iso.yml']
+  pull_request:
+    paths: ['scripts/**', 'packages.d/**', 'overlay/**', 'live/**', '.github/workflows/build-iso.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Syntax
+        run: for f in scripts/*.sh; do bash -n "$f"; done
+      - name: ShellCheck (errors only)
+        run: shellcheck --severity=error scripts/*.sh
+
+  build:
+    needs: lint
+    # PRs get lint only; the privileged build runs on main and on manual dispatch.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - name: Build ISO
+        run: bash scripts/build-in-container.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: caxolos-iso
+          path: |
+            out/*.iso
+            out/*.iso.sha256
+            out/aur-commits.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

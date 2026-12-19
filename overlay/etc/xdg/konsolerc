@@ -1,0 +1,8 @@
+[Desktop Entry]
+DefaultProfile=CaxolOS.profile
+
+[KonsoleWindow]
+ShowMenuBarByDefault=false
+
+[MainWindow]
+MenuBar=Disabled

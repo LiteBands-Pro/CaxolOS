@@ -1,0 +1,19 @@
+# rsync --exclude-from patterns (anchored at the squashfs root): live-session files that must NOT reach the installed system.
+/etc/sddm.conf.d/50-caxolos-live-autologin.conf
+/etc/sudoers.d/10-caxolos-live
+/etc/polkit-1/rules.d/49-caxolos-live.rules
+/etc/mkinitcpio.conf.d/archiso.conf
+/etc/mkinitcpio.d/linux-zen.preset
+/etc/systemd/system/etc-pacman.d-gnupg.mount
+/etc/systemd/system/pacman-init.service
+/etc/systemd/system/multi-user.target.wants/pacman-init.service
+/etc/systemd/journald.conf.d/volatile-storage.conf
+/etc/systemd/logind.conf.d/do-not-suspend.conf
+/etc/systemd/system-generators/systemd-gpt-auto-generator
+/etc/calamares
+/usr/share/calamares/branding/caxolos
+/usr/bin/caxolos-installer
+/usr/lib/caxolos/run-installer
+/usr/lib/caxolos/calamares-post
+/usr/share/polkit-1/actions/io.caxolos.installer.policy
+/usr/share/applications/caxolos-installer.desktop

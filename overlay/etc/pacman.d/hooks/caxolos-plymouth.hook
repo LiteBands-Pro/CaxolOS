@@ -1,0 +1,12 @@
+# Kept permanently. The `plymouth` package owns /etc/plymouth/plymouthd.conf, so shipping that
+# path in the overlay could abort pacstrap with a file conflict. Install-only: it never touches
+# a config the user edited later.
+[Trigger]
+Operation = Install
+Type = Package
+Target = plymouth
+
+[Action]
+Description = Applying CaxolOS Plymouth theme setting...
+When = PostTransaction
+Exec = /usr/bin/install -Dm644 /usr/lib/caxolos/plymouthd.conf /etc/plymouth/plymouthd.conf

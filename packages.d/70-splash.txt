@@ -1,0 +1,1 @@
+plymouth  # boot splash daemon and the script theme engine (live and installed initramfs)

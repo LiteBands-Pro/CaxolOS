@@ -1,0 +1,11 @@
+# one package per line: name  # one-line reason (a package without a reason is dropped by the build)
+base                # minimal Arch userland
+linux-zen           # desktop-tuned kernel, includes bfq
+linux-firmware      # Intel iGPU/Wi-Fi/BT firmware
+intel-ucode         # CPU microcode fixes
+mkinitcpio-archiso  # live-boot initramfs hooks (live only)
+grub                # bootloader for the installed system
+efibootmgr          # writes UEFI boot entries on install
+dosfstools          # mkfs.fat for the EFI system partition
+e2fsprogs           # ext4 create/check tools
+sudo                # privilege escalation for the user

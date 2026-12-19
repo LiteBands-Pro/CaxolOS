@@ -1,0 +1,10 @@
+#!/bin/sh
+# Root-side helper for caxolos-installer. Arguments come from the (unprivileged) caller, so they are validated.
+wl=$1; xdg=$2
+case $wl in wayland-[0-9]*) ;; *) echo "bad WAYLAND_DISPLAY" >&2; exit 1;; esac
+case $wl in */*) echo "bad WAYLAND_DISPLAY" >&2; exit 1;; esac
+case $xdg in /run/user/[0-9]*) ;; *) echo "bad XDG_RUNTIME_DIR" >&2; exit 1;; esac
+case $xdg in *..*|*' '*) echo "bad XDG_RUNTIME_DIR" >&2; exit 1;; esac
+[ -S "$xdg/$wl" ] || { echo "no Wayland socket $xdg/$wl" >&2; exit 1; }
+export WAYLAND_DISPLAY="$wl" XDG_RUNTIME_DIR="$xdg" QT_QPA_PLATFORM=wayland
+exec calamares

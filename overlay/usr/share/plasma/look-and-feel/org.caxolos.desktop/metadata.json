@@ -1,0 +1,11 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [{ "Name": "CaxolOS" }],
+    "Description": "Flat dark CaxolOS desktop: login splash, floating panels, colors",
+    "Id": "org.caxolos.desktop",
+    "Name": "CaxolOS",
+    "Version": "1.0"
+  },
+  "X-Plasma-APIVersion": "2"
+}

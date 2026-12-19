@@ -1,0 +1,12 @@
+[kdeglobals][General]
+ColorScheme=CaxolOS
+
+[kdeglobals][Icons]
+Theme=CaxolOS-Dark
+
+[kdeglobals][KDE]
+widgetStyle=Breeze
+
+[ksplashrc][KSplash]
+Engine=KSplashQML
+Theme=org.caxolos.desktop

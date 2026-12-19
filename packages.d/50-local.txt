@@ -1,0 +1,2 @@
+brave-bin  # web browser (AUR, built into the local repo)
+calamares  # graphical installer (AUR, built into the local repo)

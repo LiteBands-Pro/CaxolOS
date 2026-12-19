@@ -1,0 +1,4 @@
+dolphin    # file manager
+konsole    # terminal emulator
+kate       # text/code editor
+spectacle  # screenshots and screen recording (Wayland-native)

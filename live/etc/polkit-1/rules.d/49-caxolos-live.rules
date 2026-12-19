@@ -1,0 +1,4 @@
+// Live session only: the live user may do admin actions (installer, network, disks) without a password.
+polkit.addRule(function(action, subject) {
+    if (subject.user == "liveuser") { return polkit.Result.YES; }
+});

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=CaxolOS
+Description=Flat dark splash: CaxolOS logo, wordmark and a Windows-11-style progress ring
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/caxolos
+ScriptFile=/usr/share/plymouth/themes/caxolos/caxolos.script
