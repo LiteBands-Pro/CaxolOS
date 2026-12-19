@@ -1,0 +1,2 @@
+# BFQ only for spinning SATA/USB disks.
+ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"

@@ -1,0 +1,2 @@
+papirus-icon-theme  # base of the CaxolOS-Dark icon theme (111.5 MB installed, 21.8 MB packaged); only folders are recoloured on top
+kinfocenter         # ships the About-this-system page (kcm_about-distro) that shows the CaxolOS logo; 3.3 MB, pulls aha, clinfo, libva-utils and others

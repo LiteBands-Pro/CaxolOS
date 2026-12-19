@@ -1,0 +1,10 @@
+pipewire         # audio/video server
+pipewire-pulse   # PulseAudio-compatible socket so normal apps (Brave) get sound
+pipewire-alsa    # routes ALSA-only apps through PipeWire
+wireplumber      # PipeWire session manager (without it no audio devices appear)
+networkmanager   # network management, enabled at boot
+plasma-nm        # Plasma tray applet and settings page for NetworkManager
+plasma-pa        # Plasma volume applet and audio settings page
+mesa             # OpenGL/GBM drivers for Intel iGPU (and virtio-gpu in QEMU)
+vulkan-intel     # Vulkan driver for Intel iGPUs
+pipewire-jack    # provides jack for ffmpeg (pulled by Spectacle); without it pacman picks jack2

@@ -1,0 +1,1 @@
+zram-generator   # creates the zstd compressed swap device in RAM at boot (no disk swapfile)

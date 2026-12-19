@@ -1,0 +1,37 @@
+#!/bin/bash
+# Task 19: finish the unpacked target in ROOT. Runs on the live system (Calamares shellprocess, dontChroot).
+# Usage: calamares-post ROOT      (ROOT is a plain directory so this can be tested without Calamares)
+set -euo pipefail
+ROOT=${1:?usage: calamares-post ROOT}
+[ -d "$ROOT/usr/lib/modules" ] || { echo "no $ROOT/usr/lib/modules: not an unpacked system" >&2; exit 1; }
+
+# 1. mkarchiso empties /boot of the image, so put the zen kernel back where grub and mkinitcpio look.
+kdir=
+for d in "$ROOT"/usr/lib/modules/*/; do
+  [ -f "$d/pkgbase" ] && [ "$(cat "$d/pkgbase")" = linux-zen ] && [ -f "$d/vmlinuz" ] && kdir=$d
+done
+[ -n "$kdir" ] || { echo "linux-zen kernel not found under $ROOT/usr/lib/modules" >&2; exit 1; }
+install -Dm644 "$kdir/vmlinuz" "$ROOT/boot/vmlinuz-linux-zen"
+
+# 2. normal (non-archiso) mkinitcpio preset; /etc/mkinitcpio.conf.d/99-caxolos.conf supplies the HOOKS
+install -d "$ROOT/etc/mkinitcpio.d"
+cat > "$ROOT/etc/mkinitcpio.d/linux-zen.preset" <<'EOF'
+ALL_config="/etc/mkinitcpio.conf"
+ALL_kver="/boot/vmlinuz-linux-zen"
+PRESETS=('default')
+default_image="/boot/initramfs-linux-zen.img"
+EOF
+
+# 3. guards: fail the install rather than ship a live-only leftover or an open account
+bad=0
+for f in etc/sddm.conf.d/50-caxolos-live-autologin.conf etc/sudoers.d/10-caxolos-live \
+         etc/polkit-1/rules.d/49-caxolos-live.rules etc/mkinitcpio.conf.d/archiso.conf \
+         etc/systemd/system/pacman-init.service etc/systemd/logind.conf.d/do-not-suspend.conf; do
+  [ -e "$ROOT/$f" ] && { echo "live-only file leaked into target: /$f" >&2; bad=1; }
+done
+[ -e "$ROOT/etc/mkinitcpio.conf.d/99-caxolos.conf" ] || { echo "missing 99-caxolos.conf" >&2; bad=1; }
+if awk -F: '$2=="" {print $1}' "$ROOT/etc/shadow" | grep -qv '^liveuser$'; then
+  echo "account with EMPTY password in target /etc/shadow:" >&2; awk -F: '$2=="" {print $1}' "$ROOT/etc/shadow" >&2; bad=1; fi
+# root must be locked (no password) in the installed system; users module does not set one (setRootPassword: false)
+awk -F: '$1=="root" && $2 !~ /^[!*]/ {exit 1}' "$ROOT/etc/shadow" || { echo "root is not locked" >&2; bad=1; }
+exit $bad

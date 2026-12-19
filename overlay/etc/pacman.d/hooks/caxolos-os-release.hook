@@ -1,0 +1,12 @@
+# Kept permanently (no "remove from airootfs" marker): runs while the ISO is built and again
+# whenever `filesystem` is upgraded, because that package owns /usr/lib/os-release.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+
+[Action]
+Description = Applying CaxolOS os-release...
+When = PostTransaction
+Exec = /usr/lib/caxolos/write-os-release
