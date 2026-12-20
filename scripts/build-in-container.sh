@@ -28,7 +28,7 @@ fi
   "$IMAGE" bash -euc '
     pacman -Syu --noconfirm --needed archiso base-devel git
     mkdir /var/tmp/src
-    cp -a /src/scripts /src/packages.d /src/overlay /var/tmp/src/
+    cp -a /src/scripts /src/packages.d /src/overlay /src/live /var/tmp/src/
     CAXOLOS_OUT=/out bash /var/tmp/src/scripts/build-iso.sh
     chown "$HOST_UID:$HOST_GID" /out/*.iso /out/*.iso.sha256 /out/aur-commits.txt
   '
