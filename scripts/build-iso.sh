@@ -39,5 +39,5 @@ cp "$CAXOLOS_STATE/repo/aur-commits.txt" "$OUT/"
 echo "ISO:    $OUT/$NAME"
 echo "Size:   $(du -h "$OUT/$NAME" | cut -f1)"
 echo "SHA256: $(cut -d' ' -f1 "$OUT/$NAME.sha256")"
-PL=$(find "$WORK" -name 'pkglist.x86_64.txt' | head -1)
+PL=$(find "$WORK" -name 'pkglist.x86_64.txt' -print -quit)
 if [ -n "$PL" ]; then echo "Packages (incl. deps): $(wc -l < "$PL")"; fi
