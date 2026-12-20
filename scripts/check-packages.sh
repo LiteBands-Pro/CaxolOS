@@ -22,4 +22,4 @@ echo "--- installed size of the resolved set (from sync db) ---"
 pac -Si $(echo "$RESOLVED") 2>/dev/null | awk '
 /^Name/{n=$3} /^Installed Size/{v=$4; u=$5; if(u=="KiB")v/=1024; else if(u=="GiB")v*=1024; s+=v; print v, n}
 END{printf "TOTAL %.0f MiB\n", s}' | sort -rn > /tmp/caxolos-sizes.txt
-echo "Top 8 largest:"; grep -v '^TOTAL' /tmp/caxolos-sizes.txt | head -8; grep '^TOTAL' /tmp/caxolos-sizes.txt
+echo "Top 8 largest:"; grep -v "^TOTAL" /tmp/caxolos-sizes.txt | sed -n 1,8p; grep '^TOTAL' /tmp/caxolos-sizes.txt

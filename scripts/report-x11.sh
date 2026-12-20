@@ -16,5 +16,5 @@ for p in $X; do
   by=$(pac -Sii "$p" | awk -F: '/^Required By/{print $2}' | tr ' ' '\n' | grep -Fx -f <(echo "$RES") | tr '\n' ' ')
   echo "$p  <- $by"
 done
-echo "xorg-server pulled? $(echo "$RES" | grep -qx xorg-server && echo YES || echo no)"
-echo "xorg-xwayland pulled? $(echo "$RES" | grep -qx xorg-xwayland && echo YES || echo no)"
+echo "xorg-server pulled? $(grep -qx xorg-server <<<"$RES" && echo YES || echo no)"
+echo "xorg-xwayland pulled? $(grep -qx xorg-xwayland <<<"$RES" && echo YES || echo no)"
