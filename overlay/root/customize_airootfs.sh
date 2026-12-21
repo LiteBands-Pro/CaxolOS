@@ -31,6 +31,9 @@ Server = https://geo.mirror.pkgbuild.com/\$repo/os/\$arch
 [extra]
 Server = https://geo.mirror.pkgbuild.com/\$repo/os/\$arch
 CONF
+  # pacman-key/pacman-conf must be able to resolve GPGDir, so it has to exist first
+  mkdir -p "$TMP/gnupg"
+  chmod 700 "$TMP/gnupg"
   pacman-key --config "$TMP/pacman.conf" --init
   pacman-key --config "$TMP/pacman.conf" --populate archlinux
   pacman --config "$TMP/pacman.conf" --disable-sandbox -Sy --needed --noconfirm git
