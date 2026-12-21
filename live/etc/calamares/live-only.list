@@ -11,6 +11,8 @@
 /etc/systemd/logind.conf.d/do-not-suspend.conf
 /etc/systemd/system-generators/systemd-gpt-auto-generator
 /etc/calamares
+/etc/xdg/kscreenlockerrc
+/etc/xdg/powerdevilrc
 /usr/share/calamares/branding/caxolos
 /usr/bin/caxolos-installer
 /usr/lib/caxolos/run-installer

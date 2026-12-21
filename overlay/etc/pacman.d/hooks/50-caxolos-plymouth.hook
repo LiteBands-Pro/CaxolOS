@@ -1,6 +1,7 @@
 # Kept permanently. The `plymouth` package owns /etc/plymouth/plymouthd.conf, so shipping that
 # path in the overlay could abort pacstrap with a file conflict. Install-only: it never touches
 # a config the user edited later.
+# 50- so it runs BEFORE 90-mkinitcpio-install, which copies the selected theme into the initramfs.
 [Trigger]
 Operation = Install
 Type = Package

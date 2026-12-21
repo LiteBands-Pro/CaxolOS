@@ -1,0 +1,4 @@
+# Live session only (excluded from installs): liveuser has no password.
+[Daemon]
+Autolock=false
+LockOnResume=false

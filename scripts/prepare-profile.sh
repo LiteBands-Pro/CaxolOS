@@ -36,6 +36,10 @@ rm -f "$P"/efiboot/loader/entries/*memtest* "$P"/efiboot/loader/entries/*edk2-sh
 sed -i 's/vmlinuz-linux\b/vmlinuz-linux-zen/g; s/initramfs-linux\.img/initramfs-linux-zen.img/g' \
     "$P"/efiboot/loader/entries/*.conf "$P"/grub/*.cfg 2>/dev/null || true
 
+# --- boot menu titles: releng says "Arch Linux install medium" (systemd-boot entries, grub, loopback) ---
+sed -i 's/Arch Linux install medium/CaxolOS Live/g' "$P"/efiboot/loader/entries/*.conf "$P"/grub/*.cfg
+grep -q 'CaxolOS Live (%ARCH%, UEFI)' "$P/efiboot/loader/entries/01-archiso-linux.conf" || { echo "ERROR: boot title not rebranded"; exit 1; }
+
 # --- initramfs: zen preset, archiso hooks without PXE/NBD/NFS (not needed) ---
 rm -f "$P/airootfs/etc/mkinitcpio.d/linux.preset"
 mkdir -p "$P/airootfs/etc/mkinitcpio.d" "$P/airootfs/etc/mkinitcpio.conf.d"
@@ -128,6 +132,7 @@ printf 'root:!::root\nliveuser:!::\n' > "$A/etc/gshadow"
 sed -i -E '/\/root\/\.automated_script\.sh|\/usr\/local\/bin\//d' "$P/profiledef.sh"
 sed -i '/^file_permissions=(/a\
   ["/etc/gshadow"]="0:0:400"\
+  ["/home/liveuser/Desktop/caxolos-installer.desktop"]="1000:1000:755"\
   ["/etc/sudoers.d/10-caxolos-live"]="0:0:440"\
   ["/usr/bin/caxolos-installer"]="0:0:755"\
   ["/usr/lib/caxolos/run-installer"]="0:0:755"\
