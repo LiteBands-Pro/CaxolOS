@@ -87,7 +87,20 @@ build() {
   state[$name]=done
 }
 
+# The AUR calamares PKGBUILD does not list python. Without it CMake silently skips every
+# Python module and the installer opens on an empty/failed page.
+pacman -S --needed --noconfirm --asdeps python
+
 for t in "${TARGETS[@]}"; do build "$t"; done
+
+# Guard: every module in settings.conf's sequence must be inside the built calamares package.
+SETTINGS=$(cd "$(dirname "$0")/.." && pwd)/live/etc/calamares/settings.conf
+contents=$(while IFS= read -r f; do bsdtar -tf "$f"; done <<<"${files[calamares]}")
+missing=
+for m in $(awk '/^sequence:/{s=1;next} /^[a-z]/{s=0} s && /^  - /{sub(/@.*/,"",$2); print $2}' "$SETTINGS"); do
+  grep -qx "usr/lib/calamares/modules/$m/module.desc" <<<"$contents" || missing+=" $m"
+done
+[ -z "$missing" ] || { echo "ERROR: calamares was built without:$missing"; exit 1; }
 
 # Assemble completely first, replace the old repo only after everything succeeded.
 NEW=$TMP/repo; mkdir "$NEW"

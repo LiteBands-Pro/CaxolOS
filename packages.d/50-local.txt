@@ -1,2 +1,5 @@
 brave-bin  # web browser (AUR, built into the local repo)
 calamares  # graphical installer (AUR, built into the local repo)
+python          # runs Calamares' Python modules (mount, unpackfs, bootloader, ...)
+rsync           # used by the Calamares unpackfs module to copy the system
+squashfs-tools  # unsquashfs, required by unpackfs to read airootfs.sfs

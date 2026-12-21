@@ -78,4 +78,13 @@ rm -rf "$CURSORS"
 cp -r "$TMP/whitesur/dist" "$CURSORS"
 chmod -R u=rwX,go=rX "$CURSORS"
 
+# Only "Install CaxolOS" should show in app search: hide the calamares package's own entry.
+found=0
+for f in /usr/share/applications/*calamares*.desktop; do
+  [ -f "$f" ] || continue
+  sed -i '/^NoDisplay=/d; /^\[Desktop Entry\]/a NoDisplay=true' "$f"
+  found=1
+done
+[ "$found" = 1 ] || { echo "ERROR: calamares desktop entry not found" >&2; exit 1; }
+
 systemctl enable sddm.service
