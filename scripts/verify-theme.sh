@@ -2,7 +2,7 @@
 # Tasks 14-16: run inside a logged-in CaxolOS Plasma session (live or installed).
 # Prints what the running system actually uses, so nothing is assumed.
 ok(){ printf '  %-34s %s\n' "$1" "$2"; }
-echo "== fonts";   fc-match "JetBrainsMono Nerd Font"; fc-match "JetBrainsMono Nerd Font Mono"
+echo "== fonts";   fc-match "JetBrains Mono"; fc-match "JetBrains Mono:mono"
 echo "== config"
 ok "ColorScheme"     "$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)"
 ok "AccentColor"     "$(kreadconfig6 --file kdeglobals --group General --key AccentColor)"

@@ -26,7 +26,7 @@
 Modern desktops quietly assume 8 GB of RAM and an SSD. Plenty of machines don't have that. CaxolOS starts from the opposite end:
 **4 GB of RAM, older Intel integrated graphics and a hard disk** are the design target, and every choice is judged by what it costs there.
 
-- **Light:** a short, justified package list: 41 explicit packages, each with a one-line reason
+- **Light:** a short, justified package list: 44 explicit packages, each with a one-line reason
 - **Fast:** compressed-RAM swap, tuned disk scheduling, no file indexer, minimal desktop effects
 - **Clean:** one flat dark theme, one session (Plasma 6 on Wayland), no bloat to uninstall
 
@@ -41,7 +41,7 @@ Modern desktops quietly assume 8 GB of RAM and an SSD. Plenty of machines don't 
 | Disk | BFQ I/O scheduler only for spinning SATA/USB disks | Keeps the desktop responsive while the disk is busy |
 | Background work | Baloo file indexing disabled | No indexer using RAM and disk after login |
 | Desktop | Plasma 6 on Wayland only; blur and contrast effects off; animations at half duration; flat theme | Less GPU and CPU work on old integrated graphics |
-| Packages | 41 explicit packages, no extras | Smaller image, fewer services running |
+| Packages | 44 explicit packages, no extras | Smaller image, fewer services running |
 | Boot | Optional Plymouth splash (`CAXOLOS_SPLASH=0` builds without it); minimal initramfs hooks | Lets us measure what the splash really costs |
 | Kernel | `linux-zen` (an A/B against `linux` is planned) | Desktop-tuned scheduler |
 
@@ -53,7 +53,7 @@ Every performance tweak is meant to be **benchmarked, and reverted if it shows n
 |---|---|
 | **Base** | Arch Linux built with [archiso](https://wiki.archlinux.org/title/Archiso) (releng profile), UEFI only |
 | **Desktop** | KDE Plasma 6, Wayland session only; SDDM with the stock Breeze login screen |
-| **Look** | Dark flat theme, Papirus-based icons with sky-blue folders, JetBrains Mono Nerd Font, a ring-style boot and login splash |
+| **Look** | Dark flat theme, Papirus-based icons with sky-blue folders, JetBrains Mono, a ring-style boot and login splash |
 | **Apps** | Dolphin, Konsole, Kate, Spectacle, Brave |
 | **Installer** | Calamares (ext4, GRUB). The installed system has no live user, no autologin and no live-only rules, and root is locked |
 
