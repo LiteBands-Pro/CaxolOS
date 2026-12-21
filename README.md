@@ -52,7 +52,7 @@ Every performance tweak is meant to be **benchmarked, and reverted if it shows n
 | | |
 |---|---|
 | **Base** | Arch Linux built with [archiso](https://wiki.archlinux.org/title/Archiso) (releng profile), UEFI only |
-| **Desktop** | KDE Plasma 6, Wayland session only; SDDM with the stock Breeze login screen |
+| **Desktop** | KDE Plasma 6, Wayland session only; SDDM with sddm-astronaut-theme (hyprland_kath preset) |
 | **Look** | Dark flat theme, Papirus-based icons with sky-blue folders, JetBrains Mono, a ring-style boot and login splash |
 | **Apps** | Dolphin, Konsole, Kate, Spectacle, Brave |
 | **Installer** | Calamares (ext4, GRUB). The installed system has no live user, no autologin and no live-only rules, and root is locked |

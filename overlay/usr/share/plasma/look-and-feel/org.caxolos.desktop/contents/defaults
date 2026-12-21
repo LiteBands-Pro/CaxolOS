@@ -10,3 +10,6 @@ widgetStyle=Breeze
 [ksplashrc][KSplash]
 Engine=KSplashQML
 Theme=org.caxolos.desktop
+
+[kcminputrc][Mouse]
+cursorTheme=WhiteSur-cursors
