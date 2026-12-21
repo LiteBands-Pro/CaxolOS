@@ -2,3 +2,7 @@
 blurEnabled=false
 # separate effect only before KWin 6.5; newer versions fold it into blur
 contrastEnabled=false
+
+[org.kde.kdecoration2]
+library=org.kde.breeze
+theme=Breeze

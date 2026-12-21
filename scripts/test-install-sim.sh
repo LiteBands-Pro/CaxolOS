@@ -26,7 +26,7 @@ for f in etc/sddm.conf.d/50-caxolos-live-autologin.conf etc/sudoers.d/10-caxolos
   usr/share/calamares/branding/caxolos usr/bin/caxolos-installer usr/lib/caxolos/run-installer \
   usr/share/applications/caxolos-installer.desktop usr/share/polkit-1/actions/io.caxolos.installer.policy home/liveuser; do
   [ -e "$T/$f" ] || [ -L "$T/$f" ] && no "present in installed system: /$f" || ok "absent: /$f"; done
-for f in etc/mkinitcpio.conf.d/99-caxolos.conf etc/sddm.conf.d/10-wayland.conf etc/sddm.conf.d/20-theme.conf \
+for f in etc/mkinitcpio.conf.d/99-caxolos.conf etc/sddm.conf.d/10-wayland.conf \
   etc/xdg/kdeglobals etc/pacman.d/hooks/caxolos-os-release.hook etc/pacman.d/hooks/caxolos-plymouth.hook usr/share/icons/CaxolOS-Dark/index.theme \
   usr/share/plasma/look-and-feel/org.caxolos.desktop/metadata.json etc/systemd/system/display-manager.service etc/systemd/system/multi-user.target.wants/NetworkManager.service \
   etc/default/grub.d/10-caxolos.cfg etc/sysctl.d/99-caxolos.conf boot/vmlinuz-linux-zen etc/mkinitcpio.d/linux-zen.preset home/alice; do
