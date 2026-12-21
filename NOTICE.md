@@ -8,7 +8,7 @@ CaxolOS's own files (scripts, configs, theme, logo) are by the CaxolOS authors. 
 - `overlay/usr/share/plymouth/themes/caxolos/wordmark.png`: the word "CaxolOS" rendered in the [Inter](https://rsms.me/inter/) typeface (SIL OFL 1.1). Only the rendered image is included, not the font.
 
 **Not included (downloaded or built at build time)**
-- The archiso releng profile, Arch Linux packages, KDE Plasma, Papirus (full theme), JetBrains Mono Nerd Font, Plymouth, SDDM: installed from Arch repositories into the ISO.
+- The archiso releng profile, Arch Linux packages, KDE Plasma, Papirus (full theme), JetBrains Mono, Plymouth, SDDM: installed from Arch repositories into the ISO.
 - `brave-bin` and `calamares`: built by `scripts/build-local-repo.sh` from the AUR.
 
 Arch Linux, KDE, Plasma, Brave, Discord and other names are trademarks of their owners. CaxolOS is not affiliated with them.

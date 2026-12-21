@@ -2,6 +2,9 @@ plasma-desktop          # Plasma shell: panels, widgets, desktop
 plasma-workspace        # session, KRunner, notifications, system tray
 kwin                    # Wayland compositor and window manager
 sddm                    # login manager (configured in Task 4)
+qt6-svg                 # SVG rendering for SDDM themes (icons, logo, session/power buttons)
+qt6-virtualkeyboard     # on-screen keyboard at the SDDM login screen (touch and no-keyboard installs)
+qt6-multimedia-ffmpeg   # Qt Multimedia backend for SDDM themes; ffmpeg backend chosen explicitly so pacman never prompts for or adds the GStreamer one
 layer-shell-qt          # Qt layer-shell support used by the Wayland greeter/shell
 polkit-kde-agent        # graphical password prompts for admin actions
 xdg-desktop-portal-kde  # file dialogs and screen-share portals under Wayland
