@@ -54,3 +54,44 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
+
+  release:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write   # only this job may create releases
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: caxolos-iso
+          path: out
+      - name: Prepare release assets
+        working-directory: out
+        run: |
+          iso=$(ls *.iso)
+          # GitHub release assets are capped at 2 GiB, so split the ISO into parts.
+          split -b 1900M -d --additional-suffix=.part "$iso" "$iso."
+          rm "$iso"
+          ls -lh
+          cat > RELEASE-NOTES.md <<NOTES
+          Built from commit ${GITHUB_SHA} (run ${GITHUB_RUN_ID}).
+
+          GitHub limits release files to 2 GiB, so the ISO is split into parts. To rebuild it:
+
+          \`\`\`
+          cat ${iso}.*.part > ${iso}
+          sha256sum -c ${iso}.sha256
+          \`\`\`
+          NOTES
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "iso-${GITHUB_RUN_NUMBER}" out/*.part out/*.iso.sha256 out/aur-commits.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "CaxolOS ISO #${GITHUB_RUN_NUMBER}" \
+            --notes-file out/RELEASE-NOTES.md \
+            --prerelease
