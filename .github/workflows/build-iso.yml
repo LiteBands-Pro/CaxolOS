@@ -2,6 +2,21 @@ name: Build CaxolOS ISO
 
 on:
   workflow_dispatch:
+    inputs:
+      release_type:
+        description: 'Publish as'
+        type: choice
+        options: [prerelease, release]
+        default: prerelease
+      channel:
+        description: 'Channel'
+        type: choice
+        options: [nightly, alpha, beta, rc, stable]
+        default: nightly
+      version:
+        description: 'Version, e.g. 0.1.0 (required unless channel is nightly)'
+        type: string
+        required: false
   push:
     branches: [main]
     paths: ['scripts/**', 'packages.d/**', 'overlay/**', 'live/**', '.github/workflows/build-iso.yml']
@@ -88,10 +103,37 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          # Inputs go through env, never straight into the script.
+          IN_TYPE: ${{ inputs.release_type }}
+          IN_CHANNEL: ${{ inputs.channel }}
+          IN_VERSION: ${{ inputs.version }}
         run: |
-          gh release create "iso-${GITHUB_RUN_NUMBER}" out/*.part out/*.iso.sha256 out/aur-commits.txt \
+          # Pushes to main have no inputs: they publish a nightly prerelease.
+          type=${IN_TYPE:-prerelease}
+          channel=${IN_CHANNEL:-nightly}
+          version=$IN_VERSION
+
+          if [ "$channel" = nightly ]; then
+            tag="nightly-$(date -u +%Y%m%d)-${GITHUB_RUN_NUMBER}"
+            title="CaxolOS nightly $(date -u +%Y-%m-%d) (#${GITHUB_RUN_NUMBER})"
+          else
+            if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "Version must look like 1.2.3 for channel '$channel' (got '$version')" >&2
+              exit 1
+            fi
+            if [ "$channel" = stable ]; then
+              tag="v$version"; title="CaxolOS $version"
+            else
+              tag="v$version-$channel"; title="CaxolOS $version $channel"
+            fi
+          fi
+
+          flags=()
+          if [ "$type" = prerelease ]; then flags+=(--prerelease); else flags+=(--latest); fi
+
+          gh release create "$tag" out/*.part out/*.iso.sha256 out/aur-commits.txt \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "CaxolOS ISO #${GITHUB_RUN_NUMBER}" \
+            --title "$title" \
             --notes-file out/RELEASE-NOTES.md \
-            --prerelease
+            "${flags[@]}"
