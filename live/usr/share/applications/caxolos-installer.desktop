@@ -7,3 +7,4 @@ Icon=caxolos
 Terminal=false
 Categories=System;
 StartupNotify=true
+StartupWMClass=io.calamares.calamares

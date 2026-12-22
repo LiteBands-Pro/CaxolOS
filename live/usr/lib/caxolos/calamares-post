@@ -15,8 +15,8 @@ install -Dm644 "$kdir/vmlinuz" "$ROOT/boot/vmlinuz-linux-zen"
 
 # 2. normal (non-archiso) mkinitcpio preset; /etc/mkinitcpio.conf.d/99-caxolos.conf supplies the HOOKS
 install -d "$ROOT/etc/mkinitcpio.d"
+# no ALL_config: naming a config file makes mkinitcpio skip the /etc/mkinitcpio.conf.d drop-ins
 cat > "$ROOT/etc/mkinitcpio.d/linux-zen.preset" <<'EOF'
-ALL_config="/etc/mkinitcpio.conf"
 ALL_kver="/boot/vmlinuz-linux-zen"
 PRESETS=('default')
 default_image="/boot/initramfs-linux-zen.img"
