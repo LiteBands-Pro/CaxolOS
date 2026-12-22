@@ -126,8 +126,8 @@ cat > "$A/etc/shadow" <<'EOF'
 root:!*:14871::::::
 liveuser::14871::::::
 EOF
-printf 'root:x:0:root\nliveuser:x:1000:\n' > "$A/etc/group"
-printf 'root:!::root\nliveuser:!::\n' > "$A/etc/gshadow"
+printf 'root:x:0:root\nwheel:x:998:liveuser\nliveuser:x:1000:\n' > "$A/etc/group"
+printf 'root:!::root\nwheel:!::liveuser\nliveuser:!::\n' > "$A/etc/gshadow"
 # file permissions: drop the removed releng entries, add ours
 sed -i -E '/\/root\/\.automated_script\.sh|\/usr\/local\/bin\//d' "$P/profiledef.sh"
 sed -i '/^file_permissions=(/a\

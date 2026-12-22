@@ -16,7 +16,8 @@ panel.floating = false;
 panel.lengthMode = "fit";
 panel.alignment = "center";
 panel.hiding = "dodgewindows";
-try { panel.opacity = "opaque"; } catch (e) {}
+// translucent for KWin blur; libplasma drops its translucent SVGs when blur is inactive
+try { panel.opacity = "translucent"; } catch (e) {}
 
 const launcher = panel.addWidget("org.kde.plasma.kickoff");
 launcher.currentConfigGroup = ["General"];
