@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CaxolOS: a desktop built for 4 GB of RAM</title><link rel="icon" href="assets/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><a class="brand" href="#"><img src="assets/logo.svg" alt="">CaxolOS</a><span><a href="#download">Download</a><a href="https://github.com/LiteBands-Pro/CaxolOS/tree/main/docs">Docs</a><a href="https://github.com/LiteBands-Pro/CaxolOS">Code</a><a href="https://discord.gg/9gxrK4vTgB">Discord</a></span></nav>
+<header><h1>Your old PC still has a good desktop in it.</h1>
+<p>CaxolOS is Arch Linux with KDE Plasma 6, designed around 4 GB of RAM, Intel graphics and a hard disk.</p>
+<a class="btn" href="#download">Download CaxolOS</a></header>
+<main>
+<section id="download"><h2>Get the ISO</h2>
+<p><span id="ver">v1.1.2-alpha</span>. This is an alpha: try it in a virtual machine or on a spare PC, and back up first.</p>
+<p>The ISO is too big for one GitHub file, so it comes in two parts. This small downloader gets both, joins them and checks the result.</p>
+<div class="row"><button class="btn" data-os="win">Download for Windows</button><button class="btn alt" data-os="nix">Download for Linux or macOS</button></div>
+<p id="how" role="status">Pick your system. You get a script; run it in the folder where you want the ISO.</p>
+<div class="parts"><a id="p0" style="flex:6">Part 1<small id="s0">1.86 GiB</small></a><a id="p1" style="flex:1.6">Part 2<small id="s1">317 MiB</small></a></div>
+<p class="dim">Or click each part to download by hand, then join them:</p>
+<pre id="cmd"></pre><p class="dim">SHA-256 of the joined ISO</p><pre id="sum"></pre></section>
+<section><h2>Then install it</h2><ol>
+<li>Write the ISO to a USB stick (8 GB or more) with balenaEtcher, or Rufus in DD mode. This erases the stick.</li>
+<li>In your PC’s firmware, use UEFI mode and turn Secure Boot off.</li>
+<li>Boot the stick, try the live desktop, then open the installer. “Erase disk” deletes everything on that disk.</li></ol></section>
+<section><h2>Made for small machines</h2><dl>
+<dt>Compressed swap in RAM</dt><dd>zram at half your memory, so there’s no swapping to a slow disk.</dd>
+<dt>No file indexer</dt><dd>Baloo is off, leaving RAM and disk to you.</dd>
+<dt>Calm desktop</dt><dd>Blur off, shorter animations, one Wayland session.</dd>
+<dt>Short package list</dt><dd>Every package has a written reason. Brave, Dolphin, Konsole, Kate and Spectacle are included.</dd></dl>
+<p class="dim">RAM use and boot time haven’t been published yet. 4 GB is the design target.</p></section>
+</main><footer>Built on Arch Linux and KDE Plasma. Not affiliated with either project.</footer>
+<script src="app.js"></script></body></html>

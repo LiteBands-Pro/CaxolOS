@@ -21,6 +21,8 @@
 
 ---
 
+**[Website and download](https://caxolos.github.io/)** · **[Docs](docs/README.md)**
+
 ## Why CaxolOS
 
 Modern desktops quietly assume 8 GB of RAM and an SSD. Plenty of machines don't have that. CaxolOS starts from the opposite end:
@@ -30,8 +32,7 @@ Modern desktops quietly assume 8 GB of RAM and an SSD. Plenty of machines don't 
 - **Fast:** compressed-RAM swap, tuned disk scheduling, no file indexer, minimal desktop effects
 - **Clean:** one flat dark theme, one session (Plasma 6 on Wayland), no bloat to uninstall
 
-> **Honest status:** the design and build system are written, but **no ISO has been built and booted yet**, so there are no measured RAM or
-> boot-time numbers. Nothing on this page is a benchmark result. See the [roadmap](#roadmap).
+> **Status:** alpha. ISOs are published under [Releases](https://github.com/LiteBands-Pro/CaxolOS/releases). There are no published RAM or boot-time numbers yet.
 
 ## Built for 4 GB
 
