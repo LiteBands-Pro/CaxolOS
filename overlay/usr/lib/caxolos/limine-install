@@ -1,6 +1,7 @@
 #!/bin/bash
 # Install Limine on the installed system (run inside the target chroot by Calamares).
 #   limine-install            copy binaries, write limine.conf, NVRAM entry, detect Windows
+#   limine-install --check    only verify that $BOOT is FAT32 (Calamares, before unpacking)
 #   limine-install --deploy   only refresh the Limine binaries (pacman hook on limine upgrades)
 # The FAT32 ESP / boot partition must be mounted at /boot: Limine cannot read ext4 or btrfs.
 set -euo pipefail
@@ -18,8 +19,10 @@ is_uefi() { [ -d "$EFIVARS" ]; }
 # The hook also fires where Limine was never set up (ISO build, live session).
 [ "${1:-}" != --deploy ] || [ -f "$CONF" ] || exit 0
 
-[ "$(findmnt -no FSTYPE "$BOOT")" = vfat ] ||
-  die "$BOOT must be a mounted FAT32 partition (manual partitioning: give it the mount point /boot)"
+fs=$(findmnt -no FSTYPE "$BOOT") || fs="not a separate partition"
+[ "$fs" = vfat ] ||
+  die "/boot must be FAT32, but it is: $fs. Go back to manual partitioning, format the EFI/boot partition as FAT32 and mount it at /boot (not /boot/efi)."
+[ "${1:-}" != --check ] || exit 0
 esp=$(findmnt -no SOURCE "$BOOT")
 disk=/dev/$(lsblk -no PKNAME "$esp")
 partnum=$(lsblk -no PARTN "$esp" | tr -d ' ')
