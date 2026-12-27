@@ -1,0 +1,141 @@
+#!/bin/bash
+# Install Limine on the installed system (run inside the target chroot by Calamares).
+#   limine-install            copy binaries, write limine.conf, NVRAM entry, detect Windows
+#   limine-install --deploy   only refresh the Limine binaries (pacman hook on limine upgrades)
+# The FAT32 ESP / boot partition must be mounted at /boot: Limine cannot read ext4 or btrfs.
+set -euo pipefail
+
+BOOT=${BOOT:-/boot}
+SHARE=${SHARE:-/usr/share/limine}
+EFIVARS=${EFIVARS:-/sys/firmware/efi}
+CMDLINE=${CMDLINE:-/etc/caxolos/cmdline}
+CONF=$BOOT/limine.conf
+
+warn() { echo "limine-install: WARNING: $*" >&2; }
+die()  { echo "limine-install: ERROR: $*" >&2; exit 1; }
+is_uefi() { [ -d "$EFIVARS" ]; }
+
+# The hook also fires where Limine was never set up (ISO build, live session).
+[ "${1:-}" != --deploy ] || [ -f "$CONF" ] || exit 0
+
+[ "$(findmnt -no FSTYPE "$BOOT")" = vfat ] ||
+  die "$BOOT must be a mounted FAT32 partition (manual partitioning: give it the mount point /boot)"
+esp=$(findmnt -no SOURCE "$BOOT")
+disk=/dev/$(lsblk -no PKNAME "$esp")
+partnum=$(lsblk -no PARTN "$esp" | tr -d ' ')
+
+deploy() {
+  install -D "$SHARE/BOOTX64.EFI" "$BOOT/EFI/limine/BOOTX64.EFI"
+  install -D "$SHARE/BOOTX64.EFI" "$BOOT/EFI/BOOT/BOOTX64.EFI"   # firmware fallback path
+  install -D "$SHARE/limine-bios.sys" "$BOOT/limine/limine-bios.sys"
+  # GPT without a bios_grub partition may be refused. That only matters if we booted in BIOS mode.
+  if ! limine bios-install "$disk"; then
+    is_uefi || die "BIOS boot code could not be installed on $disk (on GPT, add an 8 MiB bios_grub partition)"
+    warn "no BIOS boot code on $disk; UEFI boot is unaffected"
+  elif ! is_uefi && [ "$(lsblk -dno PTTYPE "$disk")" = dos ]; then
+    # some old BIOSes only boot a disk that has an active partition
+    sfdisk -q --activate "$disk" "$partnum" || warn "could not set the active flag on $disk"
+  fi
+}
+
+write_config() {
+  local root fstype partuuid params subvol
+  root=$(findmnt -no SOURCE /); root=${root%%\[*}
+  case $root in /dev/mapper/*) die "encrypted or LVM root is not supported";; esac
+  fstype=$(findmnt -no FSTYPE /)
+  partuuid=$(blkid -s PARTUUID -o value "$root")
+  [ -n "$partuuid" ] || die "no PARTUUID for $root"
+  params="root=PARTUUID=$partuuid rw"
+  if [ "$fstype" = btrfs ]; then
+    subvol=$(findmnt -no FSROOT /)
+    [ "$subvol" = / ] || params+=" rootflags=subvol=${subvol#/}"
+  fi
+  params+=" $(cat "$CMDLINE")"
+  [ -f "$BOOT/vmlinuz-linux-zen" ] && [ -f "$BOOT/initramfs-linux-zen.img" ] ||
+    die "kernel or initramfs missing in $BOOT"
+
+  cat > "$CONF" <<CFG
+timeout: 5
+remember_last_entry: yes
+quiet: no
+default_entry: CaxolOS/CaxolOS (linux-zen)
+interface_branding: CaxolOS
+term_margin: 64
+term_font_spacing: 1
+term_background: 1e1e2e
+term_foreground: cdd6f4
+term_background_bright: 585b70
+term_foreground_bright: cdd6f4
+term_palette: 1e1e2e;f38ba8;a6e3a1;f9e2af;89b4fa;f5c2e7;94e2d5;bac2de
+term_palette_bright: 585b70;f38ba8;a6e3a1;f9e2af;89b4fa;f5c2e7;94e2d5;a6adc8
+
+/+CaxolOS
+    //CaxolOS (linux-zen)
+        protocol: linux
+        path: boot():/vmlinuz-linux-zen
+        cmdline: $params
+        module_path: boot():/initramfs-linux-zen.img
+CFG
+  # placeholder that limine-snapper-sync fills; meaningless without btrfs snapshots
+  if [ "$fstype" = btrfs ]; then printf '\n    //Snapshots\n' >> "$CONF"; fi
+}
+
+nvram_entry() {
+  is_uefi || return 0
+  local n
+  for n in $(efibootmgr | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} *CaxolOS\([[:space:]].*\)\{0,1\}$/\1/p'); do
+    efibootmgr -q -b "$n" -B || warn "could not delete old boot entry $n"
+  done
+  efibootmgr -q -c -d "$disk" -p "$partnum" -L CaxolOS -l '\EFI\limine\BOOTX64.EFI' ||
+    warn "could not write the UEFI boot entry; the fallback path EFI/BOOT/BOOTX64.EFI is in place"
+}
+
+# Copy EFI/Microsoft from another ESP to ours (read-only source, never overwrites).
+import_windows() {
+  local dev tmp had=0
+  tmp=$(mktemp -d) || return 0
+  [ ! -e "$BOOT/EFI/Microsoft" ] || had=1
+  for dev in $(blkid -t TYPE=vfat -o device); do
+    [ "$(readlink -f "$dev")" != "$(readlink -f "$esp")" ] || continue
+    mount -o ro "$dev" "$tmp" 2>/dev/null || continue
+    if [ -f "$tmp/EFI/Microsoft/Boot/bootmgfw.efi" ]; then
+      mkdir -p "$BOOT/EFI/Microsoft"
+      if ! cp -rn "$tmp/EFI/Microsoft/." "$BOOT/EFI/Microsoft/"; then
+        warn "could not copy the Windows boot files from $dev (ESP full?)"
+        [ "$had" = 1 ] || rm -rf "$BOOT/EFI/Microsoft"
+      fi
+      umount "$tmp" || warn "could not unmount $dev"
+      break
+    fi
+    umount "$tmp" || warn "could not unmount $dev"
+  done
+  rmdir "$tmp" 2>/dev/null || true
+}
+
+has_windows() {
+  [ -f "$BOOT/EFI/Microsoft/Boot/bootmgfw.efi" ] || [ -f "$BOOT/efi/EFI/Microsoft/Boot/bootmgfw.efi" ]
+}
+
+add_windows() {
+  has_windows || import_windows || warn "Windows scan failed"
+  [ -f "$BOOT/EFI/Microsoft/Boot/bootmgfw.efi" ] || {
+    # found only under /boot/efi: that is another partition, so copy it next to Limine
+    [ -f "$BOOT/efi/EFI/Microsoft/Boot/bootmgfw.efi" ] || return 0
+    mkdir -p "$BOOT/EFI/Microsoft" && cp -rn "$BOOT/efi/EFI/Microsoft/." "$BOOT/EFI/Microsoft/" ||
+      { warn "could not copy the Windows boot files"; return 0; }
+  }
+  ! grep -qx '/Windows' "$CONF" || return 0
+  cat >> "$CONF" <<'CFG'
+
+/Windows
+    protocol: efi
+    path: boot():/EFI/Microsoft/Boot/bootmgfw.efi
+CFG
+}
+
+deploy
+[ "${1:-}" != --deploy ] || exit 0
+write_config
+nvram_entry
+add_windows || warn "Windows entry not added"
+echo "limine-install: done"

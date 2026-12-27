@@ -20,24 +20,29 @@ for f in "$ROOT"/packages.d/*.txt; do
   done < "$f"
 done
 
-# --- profiledef: name + UEFI-only (syslinux/BIOS is not in the package list) ---
+# --- profiledef: name; releng's bootmodes (bios.syslinux + uefi.systemd-boot) are kept ---
 sed -i -E 's/^iso_name=.*/iso_name="caxolos"/;
            s/^iso_label=.*/iso_label="CAXOLOS_$(date +%Y%m)"/;
            s/^iso_publisher=.*/iso_publisher="CaxolOS"/;
            s/^iso_application=.*/iso_application="CaxolOS - lightweight live\/installer for 4 GB RAM"/' "$P/profiledef.sh"
-sed -i -E "/^bootmodes=/,/\)/ s/'bios[^']*'//g" "$P/profiledef.sh"
-rm -rf "$P/syslinux"
-grep -q "uefi" "$P/profiledef.sh" || { echo "ERROR: no UEFI bootmode left"; exit 1; }
-grep -q "bios" "$P/profiledef.sh" && { echo "ERROR: bios mode still present"; exit 1; }
+for m in bios.syslinux uefi.systemd-boot; do
+  grep -q "'$m'" "$P/profiledef.sh" || { echo "ERROR: bootmode $m missing"; exit 1; }
+done
+# releng's grub/ directory only serves boot modes we do not use
+rm -rf "${P:?}/grub"
 
-# --- kernel: linux -> linux-zen in UEFI boot entries ---
+# --- kernel: linux -> linux-zen in the live boot entries ---
 shopt -s nullglob
 rm -f "$P"/efiboot/loader/entries/*memtest* "$P"/efiboot/loader/entries/*edk2-shell*
 sed -i 's/vmlinuz-linux\b/vmlinuz-linux-zen/g; s/initramfs-linux\.img/initramfs-linux-zen.img/g' \
-    "$P"/efiboot/loader/entries/*.conf "$P"/grub/*.cfg 2>/dev/null || true
+    "$P"/efiboot/loader/entries/*.conf "$P"/syslinux/*.cfg
 
-# --- boot menu titles: releng says "Arch Linux install medium" (systemd-boot entries, grub, loopback) ---
-sed -i 's/Arch Linux install medium/CaxolOS Live/g' "$P"/efiboot/loader/entries/*.conf "$P"/grub/*.cfg
+# --- boot menu titles: releng says "Arch Linux install medium" (systemd-boot and syslinux) ---
+sed -i 's/Arch Linux install medium/CaxolOS Live/g' "$P"/efiboot/loader/entries/*.conf "$P"/syslinux/*.cfg
+sed -i 's/^MENU TITLE Arch Linux/MENU TITLE CaxolOS/' "$P"/syslinux/archiso_head.cfg
+# memtest86+ and the speech services are not installed: drop their BIOS menu entries
+sed -i '/^# https:\/\/www.memtest.org/,/^LINUX .*memtest$/d' "$P"/syslinux/archiso_tail.cfg
+sed -i '/^# Accessibility boot option/,/^APPEND .*accessibility=on/d' "$P"/syslinux/archiso_sys-linux.cfg
 grep -q 'CaxolOS Live (%ARCH%, UEFI)' "$P/efiboot/loader/entries/01-archiso-linux.conf" || { echo "ERROR: boot title not rebranded"; exit 1; }
 
 # --- initramfs: zen preset, archiso hooks without PXE/NBD/NFS (not needed) ---
@@ -57,11 +62,11 @@ CONF
 # --- overlay: our files into the live root filesystem ---
 cp -a "$ROOT/overlay/." "$P/airootfs/"
 
-# --- Task 13: quiet boot splash on the live boot entries (UEFI systemd-boot and grub) ---
+# --- Task 13: quiet boot splash on the live boot entries (systemd-boot and syslinux) ---
 # The speech entry is dropped: its services are not installed.
 rm -f "$P"/efiboot/loader/entries/*speech*
 sed -i -E '/^options /s/$/ quiet splash/' "$P"/efiboot/loader/entries/*.conf
-sed -i -E '/^[[:space:]]*linux[[:space:]]/s/$/ quiet splash/' "$P"/grub/*.cfg 2>/dev/null || true
+sed -i -E '/^APPEND archisobasedir/s/$/ quiet splash/' "$P"/syslinux/archiso_sys-linux.cfg
 grep -q 'quiet splash' "$P"/efiboot/loader/entries/*.conf || { echo "ERROR: quiet splash not added to live boot entries"; exit 1; }
 
 # A/B switch for the boot-time comparison: CAXOLOS_SPLASH=0 builds the same ISO without
@@ -69,8 +74,8 @@ grep -q 'quiet splash' "$P"/efiboot/loader/entries/*.conf || { echo "ERROR: quie
 if [ "${CAXOLOS_SPLASH:-1}" = 0 ]; then
   sed -i 's/ plymouth / /' "$P/airootfs/etc/mkinitcpio.conf.d/archiso.conf" "$P/airootfs/etc/mkinitcpio.conf.d/99-caxolos.conf"
   sed -i 's/ quiet splash//' "$P"/efiboot/loader/entries/*.conf
-  sed -i 's/ quiet splash//' "$P"/grub/*.cfg 2>/dev/null || true
-  sed -i 's/ quiet splash//' "$P/airootfs/etc/default/grub.d/10-caxolos.cfg"
+  sed -i 's/ quiet splash//' "$P"/syslinux/archiso_sys-linux.cfg
+  sed -i 's/ quiet splash//' "$P/airootfs/etc/caxolos/cmdline"
   sed -i '/^plymouth$/d' "$P/packages.x86_64"
   echo "SPLASH OFF build"
 fi
@@ -95,11 +100,10 @@ ln -sfn /usr/lib/systemd/user/pipewire-pulse.socket  "$USR/sockets.target.wants/
 ln -sfn /usr/lib/systemd/user/wireplumber.service    "$USR/pipewire.service.wants/wireplumber.service"
 
 # --- Task 11: drop releng services that CaxolOS does not use or does not ship ---
-# (systemd-time-wait-sync delays boot until NTP answers; the rest are VM guest tools,
+# (systemd-time-wait-sync delays boot until NTP answers; the rest are Hyper-V tools,
 # SSH, modem, smartcard, cloud-init, speech and mirror helpers.)
 UNNEEDED=(sshd.service ModemManager.service dbus-org.freedesktop.ModemManager1.service
-  iwd.service hv_fcopy_daemon.service hv_kvp_daemon.service hv_vss_daemon.service
-  vboxservice.service vmtoolsd.service vmware-vmblock-fuse.service pcscd.socket
+  iwd.service hv_fcopy_daemon.service hv_kvp_daemon.service hv_vss_daemon.service pcscd.socket
   livecd-talk.service livecd-alsa-unmuter.service choose-mirror.service
   systemd-time-wait-sync.service 'cloud-*.service')
 for u in "${UNNEEDED[@]}"; do find "$SYS" -type l -name "$u" -delete; done
@@ -137,6 +141,7 @@ sed -i '/^file_permissions=(/a\
   ["/usr/bin/caxolos-installer"]="0:0:755"\
   ["/usr/lib/caxolos/run-installer"]="0:0:755"\
   ["/usr/lib/caxolos/calamares-post"]="0:0:755"\
+  ["/usr/lib/caxolos/limine-install"]="0:0:755"\
   ["/usr/lib/caxolos/write-os-release"]="0:0:755"' "$P/profiledef.sh"
 bash -n "$P/profiledef.sh" || { echo "ERROR: profiledef.sh no longer parses"; exit 1; }
 

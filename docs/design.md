@@ -1,7 +1,7 @@
 # What's configured
 | Area | Setting |
 |---|---|
-| Base | Arch Linux via archiso (releng), UEFI only, `linux-zen` |
+| Base | Arch Linux via archiso (releng), UEFI and BIOS, `linux-zen` |
 | Desktop | Plasma 6 on Wayland, SDDM |
 | Memory | zram at half of RAM (zstd), swappiness 180, zswap off |
 | Disk | BFQ for spinning disks |

@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Id": "CaxolOS",
+        "Name": "CaxolOS",
+        "Description": "Breeze with a see-through panel so the blur behind it shows",
+        "License": "CC0-1.0",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

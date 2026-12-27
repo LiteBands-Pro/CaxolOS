@@ -13,3 +13,6 @@ Theme=org.caxolos.desktop
 
 [kcminputrc][Mouse]
 cursorTheme=WhiteSur-cursors
+
+[plasmarc][Theme]
+name=CaxolOS

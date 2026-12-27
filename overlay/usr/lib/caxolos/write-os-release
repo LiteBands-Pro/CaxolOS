@@ -1,5 +1,5 @@
 #!/bin/sh
-# Task 17: make the system identify as CaxolOS (About page, GRUB entry title, /etc/os-release).
+# Task 17: make the system identify as CaxolOS (About page, /etc/os-release).
 # Usage: write-os-release [ROOT]   (ROOT defaults to /; used by the pacman hook and by tests)
 ROOT=${1:-}
 mkdir -p "$ROOT/usr/lib" "$ROOT/etc"

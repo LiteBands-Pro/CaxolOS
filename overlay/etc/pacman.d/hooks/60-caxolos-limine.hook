@@ -1,0 +1,9 @@
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = limine
+
+[Action]
+Description = Updating the Limine bootloader on the boot partition...
+When = PostTransaction
+Exec = /usr/lib/caxolos/limine-install --deploy

@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT=${1:?usage: calamares-post ROOT}
 [ -d "$ROOT/usr/lib/modules" ] || { echo "no $ROOT/usr/lib/modules: not an unpacked system" >&2; exit 1; }
 
-# 1. mkarchiso empties /boot of the image, so put the zen kernel back where grub and mkinitcpio look.
+# 1. mkarchiso empties /boot of the image, so put the zen kernel back where limine and mkinitcpio look.
 kdir=
 for d in "$ROOT"/usr/lib/modules/*/; do
   [ -f "$d/pkgbase" ] && [ "$(cat "$d/pkgbase")" = linux-zen ] && [ -f "$d/vmlinuz" ] && kdir=$d

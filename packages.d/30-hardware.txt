@@ -8,3 +8,7 @@ plasma-pa        # Plasma volume applet and audio settings page
 mesa             # OpenGL/GBM drivers for Intel iGPU (and virtio-gpu in QEMU)
 vulkan-intel     # Vulkan driver for Intel iGPUs
 pipewire-jack    # provides jack for ffmpeg (pulled by Spectacle); without it pacman picks jack2
+qemu-guest-agent        # QEMU/KVM guests: clean shutdown and host integration (starts only in a VM)
+spice-vdagent           # QEMU/SPICE guests: shared clipboard
+virtualbox-guest-utils  # VirtualBox guests: resize, clipboard, shared folders (starts only in VirtualBox)
+open-vm-tools           # VMware guests: resize and host integration (starts only in VMware)

@@ -7,4 +7,8 @@ case $xdg in /run/user/[0-9]*) ;; *) echo "bad XDG_RUNTIME_DIR" >&2; exit 1;; es
 case $xdg in *..*|*' '*) echo "bad XDG_RUNTIME_DIR" >&2; exit 1;; esac
 [ -S "$xdg/$wl" ] || { echo "no Wayland socket $xdg/$wl" >&2; exit 1; }
 export WAYLAND_DISPLAY="$wl" XDG_RUNTIME_DIR="$xdg" QT_QPA_PLATFORM=wayland
+# BIOS installs need their own FAT32 /boot (UEFI installs get the ESP there).
+if [ ! -d /sys/firmware/efi ]; then
+  cp /etc/calamares/modules/partition-bios.conf /etc/calamares/modules/partition.conf || exit 1
+fi
 exec calamares

@@ -29,7 +29,7 @@ for f in etc/sddm.conf.d/50-caxolos-live-autologin.conf etc/sudoers.d/10-caxolos
 for f in etc/mkinitcpio.conf.d/99-caxolos.conf etc/sddm.conf.d/10-wayland.conf \
   etc/xdg/kdeglobals etc/pacman.d/hooks/caxolos-os-release.hook etc/pacman.d/hooks/50-caxolos-plymouth.hook usr/share/icons/CaxolOS-Dark/index.theme \
   usr/share/plasma/look-and-feel/org.caxolos.desktop/metadata.json etc/systemd/system/display-manager.service etc/systemd/system/multi-user.target.wants/NetworkManager.service \
-  etc/default/grub.d/10-caxolos.cfg etc/sysctl.d/99-caxolos.conf boot/vmlinuz-linux-zen etc/mkinitcpio.d/linux-zen.preset home/alice; do
+  etc/caxolos/cmdline usr/lib/caxolos/limine-install etc/pacman.d/hooks/60-caxolos-limine.hook etc/sysctl.d/99-caxolos.conf boot/vmlinuz-linux-zen etc/mkinitcpio.d/linux-zen.preset home/alice; do
   [ -e "$T/$f" ] || [ -L "$T/$f" ] && ok "present: /$f" || no "MISSING in installed system: /$f"; done
 grep -q liveuser "$T/etc/passwd" "$T/etc/shadow" "$T/etc/group" "$T/etc/gshadow" && no "liveuser still in account files" || ok "liveuser gone from passwd/shadow/group/gshadow"
 grep -q '^root:[!*]' "$T/etc/shadow" && ok "root locked" || no "root not locked"

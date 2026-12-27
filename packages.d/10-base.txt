@@ -4,7 +4,8 @@ linux-zen           # desktop-tuned kernel, includes bfq
 linux-firmware      # Intel iGPU/Wi-Fi/BT firmware
 intel-ucode         # CPU microcode fixes
 mkinitcpio-archiso  # live-boot initramfs hooks (live only)
-grub                # bootloader for the installed system
+limine              # bootloader for the installed system (UEFI and BIOS)
+syslinux            # BIOS boot of the live ISO
 efibootmgr          # writes UEFI boot entries on install
 dosfstools          # mkfs.fat for the EFI system partition
 e2fsprogs           # ext4 create/check tools
